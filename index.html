@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Agenda clienti</title>
+<title>Agenda Tappo.sw</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#0F5C4D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Agenda">
+<meta name="apple-mobile-web-app-title" content="Agenda Tappo.sw">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -104,6 +104,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .dts .m{background:none;border:1.5px solid var(--cP)}
 .dy.sel .dts .m{border-color:var(--accInk)}
 .ap .sm{padding:4px 12px}
+.ban{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--cP);border-radius:18px;background:color-mix(in srgb,var(--cP) 10%,var(--card))}
+.ban .tx{flex:1}
+.rowb{display:flex;gap:8px;flex-wrap:wrap}
+.rowb .big{flex:1 1 150px;width:auto}
+#me{min-height:46px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+details summary{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
@@ -116,11 +122,13 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <button class="sm" data-a="now">Oggi</button>
 </div>
 
+<div id="ban"></div>
+
 <h2>Questa settimana</h2>
 <div class="stats" id="stats"></div>
 
 <div class="hd"><h2>Clienti della settimana</h2><button class="sm pri" data-a="newp">+ Cliente</button></div>
-<p class="mute leg"><span class="lg"><span class="n-t">●</span> da programmare</span><span class="lg"><span class="n-p">●</span> con appuntamento</span><span class="lg"><span class="n-d">●</span> già fatto</span><span class="lg"><span class="n-o">●</span> spento: non è la sua settimana</span></p>
+<p class="mute leg"><span class="lg"><span class="n-t">●</span> da programmare</span> <span class="lg"><span class="n-p">●</span> con appuntamento</span> <span class="lg"><span class="n-d">●</span> già fatto</span> <span class="lg"><span class="n-o">●</span> spento: non è la sua settimana</span></p>
 <p class="mute" style="margin-top:0">Tocca un cliente «settimana sì / no» per scambiarlo. Tocca un appuntamento sotto il nome per segnarlo come fatto. Quelli in forse sono tratteggiati.</p>
 <div id="due"></div>
 
@@ -132,13 +140,24 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div class="tabs"><button class="sm on" data-a="cw">Per settimana</button><button class="sm" data-a="cm">Per mese</button></div>
 <div id="chart"></div>
 
+<h2>Report per il capo</h2>
+<p class="mute" style="margin-top:0">Crea il PDF della settimana che stai guardando in alto: appuntamenti fatti, da fare e in forse.</p>
+<div class="f"><label for="me" style="font-weight:800;font-size:14px">Il tuo nome (appare nel report)</label><input type="text" id="me" maxlength="60" placeholder="Nome e cognome" autocomplete="name"></div>
+<div class="rowb" style="margin-top:8px"><button class="big" data-a="pdf">Scarica il PDF</button><button class="big" data-a="pdfshare" id="shr" hidden>Invia al capo</button></div>
+<p class="mute" id="pdfMsg" role="status"></p>
+
 <h2>Riepilogo da mandare</h2>
 <button class="big" data-a="sum">Prepara il riepilogo della settimana</button>
 <div id="sumBox"></div>
 
-<h2>Copia di sicurezza</h2>
-<div class="row2"><button class="sm" data-a="bk">Copia i dati</button><button class="sm" data-a="rs">Ripristina da una copia</button></div>
-<div id="bkBox"></div>
+<h2>Dati e dispositivi</h2>
+<p class="mute" style="margin-top:0">I dati restano su questo dispositivo. Per portarli su un altro, salva un file qui e caricalo là.</p>
+<div class="rowb"><button class="big" data-a="exf">Salva file dei dati</button><button class="big" data-a="imp">Carica file dei dati</button></div>
+<input type="file" id="imf" accept=".json,application/json" hidden>
+<div id="imBox"></div>
+<details style="margin-top:14px"><summary class="mute">Oppure copia e incolla il testo</summary>
+<div class="row2" style="margin-top:8px"><button class="sm" data-a="bk">Copia i dati</button><button class="sm" data-a="rs">Ripristina da una copia</button></div>
+<div id="bkBox"></div></details>
 
 <dialog id="prof" aria-labelledby="ptitle">
   <div class="pf">
@@ -251,7 +270,7 @@ function render(){
   if(SD<iso(W)||SD>iso(addDays(W,6)))SD=defSD();
   var e=addDays(W,6),o={day:"numeric",month:"short"};
   $("#wk").textContent=W.toLocaleDateString("it-IT",o)+" – "+e.toLocaleDateString("it-IT",o);
-  clients();stats();cal();chart();
+  clients();stats();cal();chart();ban();
 }
 
 function clients(){
@@ -261,7 +280,7 @@ function clients(){
     var i=info(p),st,tx;
     var mm=i.as.filter(function(a){return !a.x&&a.m}).length;
     if(i.c&&i.dn===i.c&&i.c>=i.need){st="d";tx="fatto"+(i.c>1?" ("+i.c+" visite)":"")}
-    else if(i.c&&i.c>=i.need){st="p";tx="con appuntamento"+(i.c>1?" ("+i.dn+" fatti su "+i.c+")":"")+(mm?(mm>1?", "+mm+" in forse":", in forse"):"")}
+    else if(i.c&&i.c>=i.need){st="p";tx="con appuntamento"+(i.c>1?" ("+i.dn+(i.dn===1?" fatto":" fatti")+" su "+i.c+")":"")+(mm?(mm>1?", "+mm+" in forse":", in forse"):"")}
     else if(i.c){st="t";tx="appuntamenti "+i.c+" su "+i.need+", ne manca "+(i.need-i.c)}
     else if(i.need){st="t";tx=p.f==="v"?"da assegnare questa settimana":(i.need>1?"da programmare, "+i.need+" visite":"da programmare")}
     else if(p.f==="b"){st="o";tx="questa settimana non ci vai"}
@@ -389,7 +408,15 @@ document.addEventListener("click",function(ev){
   var b=ev.target.closest("button[data-a]");
   if(!b){var sw=ev.target.closest("[data-sw]");if(sw){swapP(sw.dataset.sw);save();render()}return}
   var a=b.dataset.a,id=b.dataset.id;
-  if(a==="bk"){
+  if(a==="pdf"){doPdf(false);return}
+  else if(a==="pdfshare"){doPdf(true);return}
+  else if(a==="exf"){exportData();return}
+  else if(a==="imp"){$("#imf").click();return}
+  else if(a==="imgo"){
+    if(PEND){S={p:PEND.p,a:PEND.a,me:PEND.me||S.me||""};PEND=null;save();render();$("#me").value=S.me;$("#imBox").innerHTML='<p class="mute">Dati caricati.</p>'}
+    return;
+  }
+  else if(a==="bk"){
     $("#bkBox").innerHTML='<div class="f" style="margin-top:8px"><textarea id="bkTx" readonly></textarea><button class="big" data-a="bkcopy">Copia</button><p class="mute" id="bkMsg">Incolla il testo copiato in un posto sicuro, per esempio nelle Note.</p></div>';
     $("#bkTx").value=JSON.stringify(S);return;
   }
@@ -405,7 +432,7 @@ document.addEventListener("click",function(ev){
   else if(a==="rsgo"){
     var o=null;try{o=JSON.parse($("#rsTx").value)}catch(e){}
     if(!o||!Array.isArray(o.p)||!Array.isArray(o.a)){$("#bkMsg").textContent="Testo non valido: incolla di nuovo tutti i dati copiati.";return}
-    S={p:o.p,a:o.a};save();render();
+    S={p:o.p,a:o.a,me:o.me||S.me||""};save();render();$("#me").value=S.me;
     $("#bkBox").innerHTML='<p class="mute">Dati ripristinati.</p>';return;
   }
   else if(a==="inst"){doInstall();return}
@@ -459,6 +486,120 @@ function doInstall(){
   show("#ins");
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){})}
+/*PDF*/
+function pe(s){return String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[^\x20-\xFF]/g,"?").replace(/[\\()]/g,"\\$&")}
+function wrapT(s,n){
+  var out=[],cur="";
+  String(s||"").split(/\s+/).forEach(function(w){
+    while(w.length>n){if(cur){out.push(cur);cur=""}out.push(w.slice(0,n));w=w.slice(n)}
+    if(!w)return;
+    if(!cur)cur=w;else if((cur+" "+w).length<=n)cur+=" "+w;else{out.push(cur);cur=w}
+  });
+  if(cur)out.push(cur);
+  return out.length?out:[""];
+}
+function fmtD(d,o){return d.toLocaleDateString("it-IT",o)}
+function pdfBytes(){
+  var td=iso(new Date()),
+      L=S.a.filter(function(a){return inWeek(a,W)}).sort(function(x,y){return x.d+x.t<y.d+y.t?-1:1}),
+      tot=0,dn=0,seen={},doneN=0,pages=[],ops,y,cd="";
+  S.p.forEach(function(p){if(p.z)return;var i=info(p);tot+=i.tot;dn+=Math.min(i.dn,i.tot)});
+  L.forEach(function(a){if(a.x){doneN++;seen[a.p]=1}});
+  function np(){ops=[];pages.push(ops);y=800}
+  function tx(x,yy,s,f,sz){ops.push("BT /F"+f+" "+sz+" Tf "+x+" "+yy+" Td ("+pe(s)+") Tj ET")}
+  function ln(yy){ops.push("0.7 G 0.5 w 50 "+yy+" m 545 "+yy+" l S")}
+  function head(d,more){
+    var t=fmtD(new Date(d+"T00:00:00"),{weekday:"long",day:"numeric",month:"long"});
+    t=t.charAt(0).toUpperCase()+t.slice(1)+(more?" (segue)":"");
+    tx(50,y,t,2,12);y-=6;ln(y);y-=14;
+  }
+  np();
+  tx(50,y,"Agenda Tappo.sw - Report settimanale",2,18);y-=24;
+  tx(50,y,"Settimana dal "+fmtD(W,{day:"numeric",month:"long"})+" al "+fmtD(addDays(W,6),{day:"numeric",month:"long",year:"numeric"}),1,12);y-=16;
+  if(S.me&&String(S.me).trim()){tx(50,y,"Coach: "+String(S.me).trim(),1,12);y-=16}
+  tx(50,y,"Creato il "+fmtD(new Date(),{day:"numeric",month:"long",year:"numeric"}),1,10);y-=24;
+  tx(50,y,"Appuntamenti fatti: "+doneN+" su "+L.length+" in programma",1,12);y-=16;
+  tx(50,y,"Fatti su quelli da fare: "+dn+"/"+tot,1,12);y-=16;
+  tx(50,y,"Clienti seguiti: "+Object.keys(seen).length,1,12);y-=28;
+  if(!L.length)tx(50,y,"Nessun appuntamento in questa settimana.",1,12);
+  L.forEach(function(a){
+    var nm=wrapT(pname(a.p),32),nt=wrapT(a.n,30),h=Math.max(nm.length,nt.length)*13+5;
+    if(a.d!==cd){
+      if(cd)y-=8;
+      if(y-30-h<60)np();
+      cd=a.d;head(a.d,false);
+    }else if(y-h<60){np();head(a.d,true)}
+    var st=a.x?"Fatto":a.m?"In forse":(a.d<td?"Non segnato":"Da fare");
+    tx(50,y,a.t,1,10);tx(95,y,nm[0],2,10);tx(300,y,st,1,10);
+    for(var k=1;k<nm.length;k++)tx(95,y-13*k,nm[k],2,10);
+    if(a.n)for(var j=0;j<nt.length;j++)tx(385,y-13*j,nt[j],1,10);
+    y-=h;
+  });
+  pages.forEach(function(o,i){o.push("BT /F1 9 Tf 50 28 Td ("+pe("Pagina "+(i+1)+" di "+pages.length)+") Tj ET")});
+  var ob=[],kids=[];
+  ob[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  ob[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  pages.forEach(function(o,i){
+    var c=o.join("\n");kids.push((5+2*i)+" 0 R");
+    ob[5+2*i]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+2*i)+" 0 R >>";
+    ob[6+2*i]="<< /Length "+c.length+" >>\nstream\n"+c+"\nendstream";
+  });
+  ob[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  ob[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";
+  var out="%PDF-1.4\n",off=[],i;
+  for(i=1;i<ob.length;i++){off[i]=out.length;out+=i+" 0 obj\n"+ob[i]+"\nendobj\n"}
+  var xr=out.length;
+  out+="xref\n0 "+ob.length+"\n0000000000 65535 f \n";
+  for(i=1;i<ob.length;i++)out+=("0000000000"+off[i]).slice(-10)+" 00000 n \n";
+  out+="trailer\n<< /Size "+ob.length+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+  var u=new Uint8Array(out.length);
+  for(i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+  return u;
+}
+/*ENDPDF*/
+function pdfFile(){
+  var u=pdfBytes(),nm="Report-"+iso(W)+".pdf";
+  try{return new File([u],nm,{type:"application/pdf"})}
+  catch(e){var b=new Blob([u],{type:"application/pdf"});b.name=nm;return b}
+}
+function dl(f,name){
+  var u=URL.createObjectURL(f),a=document.createElement("a");
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000);
+}
+function canShareFile(f){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}}
+function say(t){var m=$("#pdfMsg");if(m){m.textContent=t;m.scrollIntoView({block:"center"})}}
+function doPdf(share){
+  try{
+    var f=pdfFile();
+    if(share&&canShareFile(f)){navigator.share({files:[f],title:"Report settimanale"}).catch(function(){});return}
+    dl(f,f.name);
+    say("PDF creato: lo trovi nella cartella Download, con il nome "+f.name+".");
+  }catch(e){say("Non sono riuscito a creare il PDF. Riprova.")}
+}
+function ban(){
+  var t=new Date(),dw=t.getDay(),cur=iso(mon(t))===iso(W);
+  $("#ban").innerHTML=(cur&&(dw===5||dw===6||dw===0))?'<div class="ban"><span class="tx"><b>Settimana quasi finita</b><br><span class="mute">Prepara il report da mandare al capo.</span></span><button class="sm pri" data-a="pdf">Scarica il PDF</button></div>':"";
+}
+function exportData(){
+  dl(new Blob([JSON.stringify(S)],{type:"application/json"}),"agenda-dati-"+iso(new Date())+".json");
+  $("#imBox").innerHTML='<p class="mute">File salvato nella cartella Download. Mandalo all\'altro dispositivo (per esempio su WhatsApp o per email) e caricalo lì.</p>';
+}
+var PEND=null;
+$("#imf").addEventListener("change",function(){
+  var inp=this,f=inp.files&&inp.files[0];if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    var o=null;try{o=JSON.parse(fr.result)}catch(e){}
+    if(!o||!Array.isArray(o.p)||!Array.isArray(o.a)){PEND=null;$("#imBox").innerHTML='<p class="dng">Questo file non è valido. Scegli un file «agenda-dati» salvato dall\'app.</p>';return}
+    PEND=o;
+    $("#imBox").innerHTML='<p class="mute">Il file contiene '+o.p.length+' clienti e '+o.a.length+' appuntamenti. Caricandolo sostituisci i dati di questo dispositivo.</p><button class="big" data-a="imgo">Sostituisci i dati</button>';
+  };
+  fr.readAsText(f);inp.value="";
+});
+$("#me").value=S.me||"";
+$("#me").addEventListener("input",function(){S.me=this.value;save()});
+try{if(canShareFile(new File(["x"],"a.pdf",{type:"application/pdf"})))$("#shr").hidden=false}catch(e){}
 SD=defSD();render();
 </script>
 </body>
