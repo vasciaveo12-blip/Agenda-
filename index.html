@@ -129,7 +129,7 @@ details summary{cursor:pointer}
 
 <div class="hd"><h2>Clienti della settimana</h2><button class="sm pri" data-a="newp">+ Cliente</button></div>
 <p class="mute leg"><span class="lg"><span class="n-t">●</span> da programmare</span> <span class="lg"><span class="n-p">●</span> con appuntamento</span> <span class="lg"><span class="n-d">●</span> già fatto</span> <span class="lg"><span class="n-o">●</span> spento: non è la sua settimana</span></p>
-<p class="mute" style="margin-top:0">Tocca un cliente «settimana sì / no» per scambiarlo. Tocca un appuntamento sotto il nome per segnarlo come fatto. Quelli in forse sono tratteggiati.</p>
+<p class="mute" style="margin-top:0">Tocca un cliente «settimana sì / no» per scambiarlo. Tocca un appuntamento sotto il nome per segnarlo come fatto. Quelli in forse sono tratteggiati. Quando l'ora di un appuntamento è passata, si segna da solo come fatto; se non è andata così, toccalo per togliere la spunta.</p>
 <div id="due"></div>
 
 <h2>Il calendario</h2>
@@ -223,7 +223,7 @@ details summary{cursor:pointer}
     <label class="chip" style="justify-self:start"><input type="checkbox" id="apm">In forse, da confermare</label>
     <label class="l" for="apn">Note</label>
     <input type="text" id="apn" maxlength="120" placeholder="Indirizzo, citofono…">
-    <p class="mute" style="margin:0">Le date passate vengono segnate come fatte.</p>
+    <p class="mute" style="margin:0">Gli appuntamenti con data e ora già passate vengono segnati come fatti.</p>
     <p class="dng" id="apmsg" role="alert"></p>
     <button class="big" data-a="apsave">Salva appuntamento</button>
     <div class="row2"><button class="sm" data-a="apclose">Annulla</button></div>
@@ -267,6 +267,7 @@ function info(p){
 }
 
 function render(){
+  if(autoDone())save();
   if(SD<iso(W)||SD>iso(addDays(W,6)))SD=defSD();
   var e=addDays(W,6),o={day:"numeric",month:"short"};
   $("#wk").textContent=W.toLocaleDateString("it-IT",o)+" – "+e.toLocaleDateString("it-IT",o);
@@ -457,7 +458,7 @@ document.addEventListener("click",function(ev){
   else if(a==="prev"){W=addDays(W,-7);SD=defSD()}
   else if(a==="next"){W=addDays(W,7);SD=defSD()}
   else if(a==="now"){W=mon(new Date());SD=defSD()}
-  else if(a==="done"){S.a.forEach(function(x){if(x.id===id){x.x=!x.x;if(x.x)x.m=false}})}
+  else if(a==="done"){S.a.forEach(function(x){if(x.id===id){x.x=!x.x;if(x.x){x.m=false;x.u=false}else x.u=true}})}
   else if(a==="delap"){S.a=S.a.filter(function(x){return x.id!==id})}
   else if(a==="cw"||a==="cm"){CM=a.charAt(1)}
   else if(a==="sum"){
@@ -529,7 +530,7 @@ function pdfBytes(){
       if(y-30-h<60)np();
       cd=a.d;head(a.d,false);
     }else if(y-h<60){np();head(a.d,true)}
-    var st=a.x?"Fatto":a.m?"In forse":(a.d<td?"Non segnato":"Da fare");
+    var st=a.x?"Fatto":a.m?"In forse":((a.d+" "+(a.t||"00:00"))<=nowS()?"Non fatto":"Da fare");
     tx(50,y,a.t,1,10);tx(95,y,nm[0],2,10);tx(300,y,st,1,10);
     for(var k=1;k<nm.length;k++)tx(95,y-13*k,nm[k],2,10);
     if(a.n)for(var j=0;j<nt.length;j++)tx(385,y-13*j,nt[j],1,10);
@@ -600,6 +601,17 @@ $("#imf").addEventListener("change",function(){
 $("#me").value=S.me||"";
 $("#me").addEventListener("input",function(){S.me=this.value;save()});
 try{if(canShareFile(new File(["x"],"a.pdf",{type:"application/pdf"})))$("#shr").hidden=false}catch(e){}
+function nowS(){var n=new Date();return iso(n)+" "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")}
+function autoDone(){
+  var now=nowS(),ch=false;
+  S.a.forEach(function(a){
+    if(!a.x&&!a.u&&(a.d+" "+(a.t||"00:00"))<=now){a.x=true;a.m=false;ch=true}
+  });
+  return ch;
+}
+function tick(){if(autoDone()){save();render()}}
+setInterval(tick,30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)tick()});
 SD=defSD();render();
 </script>
 </body>
