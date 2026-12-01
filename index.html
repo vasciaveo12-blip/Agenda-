@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda clienti</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0F5C4D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2EF;--ink:#16302A;--mute:#5E726B;--card:#FFFFFF;--line:#D5E0DA;--acc:#0F5C4D;--accInk:#FFFFFF;--ok:#047857;
+--cT:#C62828;--cP:#D26600;--cD:var(--ok);--cO:var(--mute);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A17;--ink:#E6F0EC;--mute:#8FA69E;--card:#162621;--line:#243A33;--acc:#5FD3B3;--accInk:#0E1A17;--ok:#4ADE9A;--cT:#FF6B6B;--cP:#FFA64D}}
+:root[data-theme="dark"]{--bg:#0E1A17;--ink:#E6F0EC;--mute:#8FA69E;--card:#162621;--line:#243A33;--acc:#5FD3B3;--accInk:#0E1A17;--ok:#4ADE9A;--cT:#FF6B6B;--cP:#FFA64D}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;max-width:560px;padding:20px 16px 56px;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:30px;line-height:1.05;font-weight:800;margin:6px 0 14px;letter-spacing:-.02em}
+h2{font-size:18px;font-weight:800;margin:30px 0 10px;letter-spacing:-.01em}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:30px 0 10px}
+.hd h2{margin:0}
+.nav{display:flex;gap:8px;align-items:center;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:999px}
+.nav .wk{flex:1;text-align:center;font-weight:800}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+.sm{min-height:40px;padding:4px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.nav .sm{border-color:transparent;background:var(--bg)}
+.sm.pri,.big{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.big{min-height:48px;padding:8px 18px;border-radius:999px;border:0;font-weight:800;width:100%}
+.mute{color:var(--mute)}
+.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.st:first-child{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.st:first-child .mute{color:inherit;opacity:.85}
+.st b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.st span{font-size:13px}
+.nmb{background:none;border:0;padding:0;font-weight:800;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+.n-t{color:var(--cT)}.n-p{color:var(--cP)}.n-d{color:var(--cD)}.n-o,.n-v{color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:8px}
+.lg{margin-right:12px;white-space:nowrap}
+.due{padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;gap:8px;background:var(--card)}
+.due[data-sw]{cursor:pointer}
+.due .tx{flex:1}
+.s-t{background:color-mix(in srgb,var(--cT) 10%,var(--card))}
+.s-p{background:color-mix(in srgb,var(--cP) 10%,var(--card))}
+.s-d{background:color-mix(in srgb,var(--cD) 11%,var(--card))}
+.s-o,.s-v{opacity:.55}
+.pill{font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px;border:1.5px solid currentColor;margin-left:8px;white-space:nowrap;background:none}
+.chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ach{min-height:32px;padding:2px 12px;border-radius:999px;border:1.5px solid currentColor;background:none;font-weight:700;font-size:14px}
+.ach.on{background:color-mix(in srgb,var(--cD) 18%,var(--card))}
+.strip{display:flex;gap:6px}
+.dy{flex:1;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px}
+.dy .w{font-size:12px;color:var(--mute);font-weight:600}
+.dy .n{font-size:20px;font-weight:800;line-height:1.1}
+.dts{display:flex;gap:3px;min-height:7px;justify-content:center}
+.dts i{width:7px;height:7px;border-radius:50%;display:block}
+.dts .o{background:var(--cP)}.dts .g{background:var(--cD)}
+.dy.today:not(.sel){border:2px solid var(--acc)}
+.dy.sel{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.dy.sel .w{color:inherit;opacity:.85}
+.dy.sel .dts i{box-shadow:0 0 0 1.5px var(--accInk)}
+.dh{margin:16px 0 8px;font-size:16px;font-weight:800}
+.ap{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--cP) 10%,var(--card))}
+.ap.done{background:color-mix(in srgb,var(--cD) 11%,var(--card))}
+.ap .tm{font-weight:800;min-width:48px}
+.ap .tx{flex:1;overflow-wrap:anywhere}
+.chk{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--cP);background:var(--card);color:var(--accInk)}
+.done .chk{background:var(--cD);border-color:var(--cD)}
+.f{display:grid;gap:8px}
+.f textarea,.pf input[type=text],.pf input[type=time],.pf input[type=date],.pf input[type=number],.pf select,.pf textarea{min-height:46px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:160px}
+.tabs{display:flex;gap:8px;margin:0 0 8px}
+.sm.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+svg.ch{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:18px}
+svg.ch .bar{fill:var(--acc)}
+svg.ch text{fill:var(--mute);font-size:10px;font-family:inherit}
+svg.ch .v{fill:var(--ink);font-weight:800}
+dialog{border:0;border-radius:22px;padding:18px;width:min(92vw,520px);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.pf{display:grid;gap:10px}
+.pf h2{margin:0}
+.pf .l{font-weight:800;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;font-weight:600}
+.chip input{accent-color:var(--acc)}
+.chip:has(input:checked){background:color-mix(in srgb,var(--acc) 15%,var(--card));border-color:var(--acc)}
+.pf textarea{min-height:130px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 14px}
+.top h1{margin:0}
+.pf ol{margin:4px 0 0;padding-left:20px}
+.dng{color:var(--cT)}
+.ap.maybe{border-style:dashed;border-color:var(--cP)}
+.ach.maybe{border-style:dashed}
+.dts .m{background:none;border:1.5px solid var(--cP)}
+.dy.sel .dts .m{border-color:var(--accInk)}
+.ap .sm{padding:4px 12px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="top"><h1>Agenda clienti</h1><button class="sm pri" id="inst" data-a="inst" hidden>Installa app</button></div>
+<div class="nav">
+  <button class="sm" data-a="prev" aria-label="Settimana precedente">‹</button>
+  <div class="wk" id="wk"></div>
+  <button class="sm" data-a="next" aria-label="Settimana successiva">›</button>
+  <button class="sm" data-a="now">Oggi</button>
+</div>
+
+<h2>Questa settimana</h2>
+<div class="stats" id="stats"></div>
+
+<div class="hd"><h2>Clienti della settimana</h2><button class="sm pri" data-a="newp">+ Cliente</button></div>
+<p class="mute leg"><span class="lg"><span class="n-t">●</span> da programmare</span><span class="lg"><span class="n-p">●</span> con appuntamento</span><span class="lg"><span class="n-d">●</span> già fatto</span><span class="lg"><span class="n-o">●</span> spento: non è la sua settimana</span></p>
+<p class="mute" style="margin-top:0">Tocca un cliente «settimana sì / no» per scambiarlo. Tocca un appuntamento sotto il nome per segnarlo come fatto. Quelli in forse sono tratteggiati.</p>
+<div id="due"></div>
+
+<h2>Il calendario</h2>
+<div class="strip" id="strip"></div>
+<div id="dayv"></div>
+
+<h2>Appuntamenti fatti</h2>
+<div class="tabs"><button class="sm on" data-a="cw">Per settimana</button><button class="sm" data-a="cm">Per mese</button></div>
+<div id="chart"></div>
+
+<h2>Riepilogo da mandare</h2>
+<button class="big" data-a="sum">Prepara il riepilogo della settimana</button>
+<div id="sumBox"></div>
+
+<h2>Copia di sicurezza</h2>
+<div class="row2"><button class="sm" data-a="bk">Copia i dati</button><button class="sm" data-a="rs">Ripristina da una copia</button></div>
+<div id="bkBox"></div>
+
+<dialog id="prof" aria-labelledby="ptitle">
+  <div class="pf">
+    <h2 id="ptitle">Profilo</h2>
+    <label class="l" for="pfn">Nome</label>
+    <input type="text" id="pfn" maxlength="60">
+    <label class="l" for="pff">Frequenza</label>
+    <select id="pff">
+      <option value="1">1 volta a settimana</option>
+      <option value="2">2 volte a settimana</option>
+      <option value="b">Una settimana sì, una no</option>
+      <option value="v">Varia, decido io</option>
+    </select>
+    <span class="l">Giorni in cui di solito do appuntamento</span>
+    <div class="chips" id="pdays">
+      <label class="chip"><input type="checkbox" value="1">Lun</label>
+      <label class="chip"><input type="checkbox" value="2">Mar</label>
+      <label class="chip"><input type="checkbox" value="3">Mer</label>
+      <label class="chip"><input type="checkbox" value="4">Gio</label>
+      <label class="chip"><input type="checkbox" value="5">Ven</label>
+      <label class="chip"><input type="checkbox" value="6">Sab</label>
+      <label class="chip"><input type="checkbox" value="7">Dom</label>
+    </div>
+    <label class="l" for="pfh">Ora abituale</label>
+    <input type="time" id="pfh">
+    <label class="l" for="pfo">Note</label>
+    <textarea id="pfo" placeholder="Obiettivi, esercizi, indirizzo, cose da ricordare…"></textarea>
+    <p class="dng" id="pmsg" role="alert"></p>
+    <button class="big" data-a="psave">Salva</button>
+    <div class="row2">
+      <button class="sm" data-a="pclose">Chiudi</button>
+      <button class="sm" id="ppause" data-a="ppause">Metti in pausa</button>
+      <button class="sm dng" id="pdel" data-a="pdel">Elimina cliente</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="ins" aria-labelledby="institle">
+  <div class="pf">
+    <h2 id="institle">Installa l'app</h2>
+    <div id="insb"></div>
+    <p class="mute" style="margin:0">Installala prima di inserire i dati e apri sempre l'app dall'icona sulla home: su iPhone e iPad i dati salvati nel browser non passano all'app installata.</p>
+    <button class="big" data-a="insclose">Ho capito</button>
+  </div>
+</dialog>
+
+<dialog id="apd" aria-labelledby="aptitle">
+  <div class="pf">
+    <h2 id="aptitle">Nuovo appuntamento</h2>
+    <span class="l">Cliente</span>
+    <div class="chips" id="apc"></div>
+    <span class="l">Giorno</span>
+    <div class="chips" id="apdays"></div>
+    <label class="l" for="apt">Ora</label>
+    <input type="time" id="apt" value="09:00">
+    <span class="l">Settimane in cui metterlo</span>
+    <div class="chips" id="apw"></div>
+    <div class="row2">
+      <button class="sm" data-a="wk0">Solo la prima</button>
+      <button class="sm" data-a="wk4">Prossime 4</button>
+      <button class="sm" data-a="wkalt">Una sì, una no</button>
+    </div>
+    <label class="chip" style="justify-self:start"><input type="checkbox" id="apm">In forse, da confermare</label>
+    <label class="l" for="apn">Note</label>
+    <input type="text" id="apn" maxlength="120" placeholder="Indirizzo, citofono…">
+    <p class="mute" style="margin:0">Le date passate vengono segnate come fatte.</p>
+    <p class="dng" id="apmsg" role="alert"></p>
+    <button class="big" data-a="apsave">Salva appuntamento</button>
+    <div class="row2"><button class="sm" data-a="apclose">Annulla</button></div>
+  </div>
+</dialog>
+
+<script>
+var K="agenda-pazienti-v1",S={p:[],a:[]},W=mon(new Date()),SD=null,PID=null,PD=false,APD=false;
+var CM="w",FL={"1":"1 volta a settimana","2":"2 volte a settimana","b":"settimana sì, settimana no","v":"varia"},DN=["lun","mar","mer","gio","ven","sab","dom"];
+try{var r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function mon(d){var x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function inWeek(a,w){return a.d>=iso(w)&&a.d<=iso(addDays(w,6))}
+function pname(id){var p=pget(id);return p?p.n:"?"}
+function pget(id){return S.p.filter(function(x){return x.id===id})[0]}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function defSD(){var t=iso(new Date());return inWeek({d:t},W)?t:iso(W)}
+function days(){var o=[];for(var i=0;i<7;i++){var d=addDays(W,i),k=iso(d);o.push({d:d,k:k,l:S.a.filter(function(a){return a.d===k}).sort(function(x,y){return x.t<y.t?-1:1})})}return o}
+function usual(p){
+  var d=(p.u&&p.u.length)?p.u.slice().sort().map(function(i){return DN[i-1]}).join(", "):"";
+  if(!d&&!p.h)return "";
+  return "di solito "+(d||"")+(p.h?(d?" alle ":"alle ")+p.h:"");
+}
+
+function par(p){
+  if(p.an){var d0=Math.round((mon(new Date(p.an+"T00:00:00"))-W)/6048e5);return d0%2===0}
+  var best=null,bd=1e9;
+  S.a.forEach(function(a){if(a.p!==p.id)return;var d=Math.round((mon(new Date(a.d+"T00:00:00"))-W)/6048e5);if(Math.abs(d)<bd){bd=Math.abs(d);best=d}});
+  return best===null||best%2===0;
+}
+function swapP(id){var p=pget(id);if(!p)return;p.an=par(p)?iso(addDays(W,7)):iso(W)}
+function info(p){
+  var as=S.a.filter(function(a){return a.p===p.id&&inWeek(a,W)}).sort(function(x,y){return x.d+x.t<y.d+y.t?-1:1}),c=as.length,
+      dn=as.filter(function(a){return a.x}).length,on=p.f==="b"?par(p):true,
+      need=p.f==="2"?2:(p.f==="1"||p.f==="v")?1:(p.f==="b"&&on)?1:0;
+  return {p:p,as:as,c:c,dn:dn,on:on,need:need,tot:Math.max(need,c)};
+}
+
+function render(){
+  if(SD<iso(W)||SD>iso(addDays(W,6)))SD=defSD();
+  var e=addDays(W,6),o={day:"numeric",month:"short"};
+  $("#wk").textContent=W.toLocaleDateString("it-IT",o)+" – "+e.toLocaleDateString("it-IT",o);
+  clients();stats();cal();chart();
+}
+
+function clients(){
+  var rk={t:0,p:1,d:2,o:3,v:4},L=[];
+  S.p.forEach(function(p){
+    if(p.z)return;
+    var i=info(p),st,tx;
+    var mm=i.as.filter(function(a){return !a.x&&a.m}).length;
+    if(i.c&&i.dn===i.c&&i.c>=i.need){st="d";tx="fatto"+(i.c>1?" ("+i.c+" visite)":"")}
+    else if(i.c&&i.c>=i.need){st="p";tx="con appuntamento"+(i.c>1?" ("+i.dn+" fatti su "+i.c+")":"")+(mm?(mm>1?", "+mm+" in forse":", in forse"):"")}
+    else if(i.c){st="t";tx="appuntamenti "+i.c+" su "+i.need+", ne manca "+(i.need-i.c)}
+    else if(i.need){st="t";tx=p.f==="v"?"da assegnare questa settimana":(i.need>1?"da programmare, "+i.need+" visite":"da programmare")}
+    else if(p.f==="b"){st="o";tx="questa settimana non ci vai"}
+    else{st="v";tx="nessuna visita fissa"}
+    i.st=st;i.tx=tx;i.miss=i.c<i.need;L.push(i);
+  });
+  L.sort(function(a,b){return rk[a.st]-rk[b.st]||(a.p.n<b.p.n?-1:1)});
+  var h=L.length?L.map(function(x){
+    var us=usual(x.p),bw=x.p.f==="b";
+    var ch=x.as.map(function(a){var dt=new Date(a.d+"T00:00:00");return '<button class="ach '+(a.x?"n-d on":"n-p"+(a.m?" maybe":""))+'" data-a="done" data-id="'+a.id+'">'+(a.x?"✓ ":"")+DN[(dt.getDay()+6)%7]+" "+esc(a.t)+(a.m&&!a.x?" ?":"")+'</button>'}).join("");
+    return '<div class="due s-'+x.st+'"'+(bw?' data-sw="'+x.p.id+'"':"")+'><span class="tx"><button class="nmb n-'+x.st+'" data-a="prof" data-id="'+x.p.id+'"><span class="dot"></span>'+esc(x.p.n)+'</button>'+(bw?'<button class="pill n-'+(x.on?x.st:"o")+'" data-a="swap" data-id="'+x.p.id+'">'+(x.on?"settimana sì":"settimana no")+' ⇄</button>':"")+'<br><span class="mute">'+x.tx+'</span>'+(us?'<br><span class="mute">'+esc(us)+'</span>':"")+(ch?'<div class="chs">'+ch+'</div>':"")+'</span>'+(x.miss?'<button class="sm pri" data-a="plan" data-id="'+x.p.id+'">Programma</button>':'<button class="sm" data-a="plan" data-id="'+x.p.id+'" aria-label="Aggiungi un altro appuntamento">+</button>')+'</div>';
+  }).join(""):'<p class="mute">Nessun cliente attivo. Tocca «+ Cliente» per aggiungere il primo.</p>';
+  var pz=S.p.filter(function(p){return p.z});
+  if(pz.length)h+='<p class="mute">In pausa: '+pz.map(function(p){return '<button class="nmb n-v" data-a="prof" data-id="'+p.id+'">'+esc(p.n)+'</button>'}).join(", ")+'</p>';
+  $("#due").innerHTML=h;
+}
+
+function stats(){
+  var tot=0,dn=0,miss=0,act=0;
+  S.p.forEach(function(p){if(p.z)return;act++;var i=info(p);tot+=i.tot;dn+=Math.min(i.dn,i.tot);miss+=Math.max(i.need-i.c,0)});
+  $("#stats").innerHTML=[[dn+"/"+tot,"fatti su quelli da fare"],[miss,"da programmare"],[act,"clienti attivi"]].map(function(s){return '<div class="st"><b>'+s[0]+'</b><span class="mute">'+s[1]+'</span></div>'}).join("");
+}
+
+function cal(){
+  var td=iso(new Date()),ds=days(),cur=null;
+  $("#strip").innerHTML=ds.map(function(x,i){
+    if(x.k===SD)cur=x;
+    var dots=x.l.slice(0,5).map(function(a){return '<i class="'+(a.x?"g":a.m?"m":"o")+'"></i>'}).join("");
+    return '<button class="dy'+(x.k===SD?" sel":"")+(x.k===td?" today":"")+'" data-a="sd" data-id="'+x.k+'" aria-label="'+DN[i]+" "+x.d.getDate()+", "+x.l.length+' appuntamenti"><span class="w">'+DN[i]+'</span><span class="n">'+x.d.getDate()+'</span><span class="dts">'+dots+'</span></button>';
+  }).join("");
+  if(!cur)return;
+  var t=cur.d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+  var h='<div class="dh">'+t.charAt(0).toUpperCase()+t.slice(1)+'</div>';
+  h+=cur.l.length?cur.l.map(function(a){
+    var mb=a.m&&!a.x;
+    return '<div class="ap'+(a.x?" done":"")+(mb?" maybe":"")+'"><button class="chk" data-a="done" data-id="'+a.id+'" aria-label="Fatto">'+(a.x?"✓":"")+'</button><span class="tm">'+esc(a.t)+'</span><span class="tx"><button class="nmb '+(a.x?"n-d":"n-p")+'" data-a="prof" data-id="'+a.p+'">'+esc(pname(a.p))+'</button>'+(mb?' <span class="mute">(in forse)</span>':"")+(a.n?'<br><span class="mute">'+esc(a.n)+'</span>':"")+'</span>'+(a.x?"":'<button class="sm" data-a="maybe" data-id="'+a.id+'">'+(a.m?"Conferma":"In forse")+'</button>')+'<button class="sm" data-a="delap" data-id="'+a.id+'" aria-label="Elimina">✕</button></div>';
+  }).join(""):'<p class="mute">Nessun appuntamento in questo giorno.</p>';
+  h+='<button class="big" data-a="newap" data-id="'+SD+'">Aggiungi appuntamento</button>';
+  $("#dayv").innerHTML=h;
+}
+
+function chart(){
+  var n=12,L=[],now=new Date(),i;
+  if(CM==="w"){var b=mon(now);for(i=n-1;i>=0;i--){(function(s){L.push({l:s.getDate()+"/"+(s.getMonth()+1),v:S.a.filter(function(a){return a.x&&inWeek(a,s)}).length})})(addDays(b,-7*i))}}
+  else{for(i=n-1;i>=0;i--){var m=new Date(now.getFullYear(),now.getMonth()-i,1),k=m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0");L.push({l:m.toLocaleDateString("it-IT",{month:"short"}),v:S.a.filter(function(a){return a.x&&a.d.slice(0,7)===k}).length})}}
+  var mx=Math.max(1,Math.max.apply(null,L.map(function(x){return x.v}))),sv='<svg class="ch" viewBox="0 0 360 190" role="img" aria-label="Appuntamenti fatti">';
+  L.forEach(function(x,j){var bh=Math.round(x.v/mx*140),X=j*30+4;sv+='<rect class="bar" x="'+X+'" y="'+(165-bh)+'" width="22" height="'+bh+'" rx="6"/>'+(x.v?'<text class="v" x="'+(X+11)+'" y="'+(160-bh)+'" text-anchor="middle">'+x.v+'</text>':"")+'<text x="'+(X+11)+'" y="182" text-anchor="middle">'+x.l+'</text>'});
+  $("#chart").innerHTML=sv+'</svg>';
+  document.querySelectorAll("[data-a=cw],[data-a=cm]").forEach(function(b){b.classList.toggle("on",b.dataset.a==="c"+CM)});
+}
+function summary(){
+  var s="Appuntamenti "+$("#wk").textContent+"\n",any=false;
+  days().forEach(function(x){
+    if(!x.l.length)return;any=true;
+    var t=x.d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"numeric"});
+    s+="\n"+t.charAt(0).toUpperCase()+t.slice(1)+"\n"+x.l.map(function(a){return "• "+a.t+" "+pname(a.p)+(a.m&&!a.x?" (in forse)":"")+(a.n?" ("+a.n+")":"")}).join("\n")+"\n";
+  });
+  return any?s:"Nessun appuntamento in questa settimana.";
+}
+
+function show(id){var d=$(id);if(d.showModal)d.showModal();else d.setAttribute("open","")}
+function hide(id){var d=$(id);if(d.close)d.close();else d.removeAttribute("open")}
+
+function openProf(id){
+  var p=id?pget(id):null;
+  PID=p?p.id:null;PD=false;
+  $("#ptitle").textContent=p?p.n:"Nuovo cliente";
+  $("#pfn").value=p?p.n:"";$("#pff").value=p?p.f:"1";$("#pfh").value=p&&p.h||"";$("#pfo").value=p&&p.no||"";$("#pmsg").textContent="";
+  document.querySelectorAll("#pdays input").forEach(function(c){c.checked=!!p&&(p.u||[]).indexOf(+c.value)>-1});
+  $("#ppause").hidden=!p;$("#pdel").hidden=!p;
+  if(p)$("#ppause").textContent=p.z?"Riattiva cliente":"Metti in pausa";
+  $("#pdel").textContent="Elimina cliente";
+  show("#prof");
+}
+function closeProf(){hide("#prof");PID=null;PD=false}
+function saveProf(){
+  var n=$("#pfn").value.trim(),p=PID?pget(PID):null;
+  if(!p){
+    if(!n){$("#pmsg").textContent="Scrivi il nome del cliente.";$("#pfn").focus();return false}
+    p={id:uid(),n:n};S.p.push(p);
+  }else if(n)p.n=n;
+  p.f=$("#pff").value;p.h=$("#pfh").value;p.no=$("#pfo").value;
+  p.u=[].slice.call(document.querySelectorAll("#pdays input")).filter(function(c){return c.checked}).map(function(c){return +c.value});
+  return true;
+}
+
+function wlab(s,e){var m=function(d){return d.toLocaleDateString("it-IT",{month:"short"})};return s.getMonth()===e.getMonth()?s.getDate()+"–"+e.getDate()+" "+m(e):s.getDate()+" "+m(s)+" – "+e.getDate()+" "+m(e)}
+function openAp(cid,day){
+  var act=S.p.filter(function(p){return !p.z});
+  if(!act.length){openProf(null);return}
+  APD=!!day;
+  var pp=cid?pget(cid):null,pick=day||SD;
+  if(!day&&pp&&pp.u&&pp.u.length)pick=iso(addDays(W,Math.min.apply(null,pp.u)-1));
+  $("#apc").innerHTML=act.map(function(p){return '<label class="chip"><input type="radio" name="apc" value="'+p.id+'"'+(p.id===cid?" checked":"")+'>'+esc(p.n)+'</label>'}).join("");
+  $("#apdays").innerHTML=days().map(function(x,i){return '<label class="chip"><input type="radio" name="apd" value="'+x.k+'"'+(x.k===pick?" checked":"")+'>'+DN[i]+" "+x.d.getDate()+'</label>'}).join("");
+  $("#apt").value=(pp&&pp.h)?pp.h:"09:00";$("#apn").value="";$("#apmsg").textContent="";$("#apm").checked=false;
+  var wl=[];
+  for(var k=0;k<12;k++){var s=addDays(W,7*k);wl.push('<label class="chip"><input type="checkbox" name="apw" value="'+k+'"'+(k===0?" checked":"")+'>'+wlab(s,addDays(s,6))+'</label>')}
+  $("#apw").innerHTML=wl.join("");
+  show("#apd");
+}
+function saveAp(){
+  var c=document.querySelector("#apc input:checked"),dk=document.querySelector("#apdays input:checked"),t=$("#apt").value,
+      ws=[].slice.call(document.querySelectorAll("#apw input:checked")).map(function(i){return +i.value}).sort(function(a,b){return a-b});
+  if(!c||!dk||!t){$("#apmsg").textContent="Scegli cliente, giorno e ora.";return false}
+  if(!ws.length){$("#apmsg").textContent="Scegli almeno una settimana.";return false}
+  var off=Math.round((new Date(dk.value+"T00:00:00")-W)/864e5),td=iso(new Date()),nt=$("#apn").value.trim(),mb=$("#apm").checked,first=null;
+  ws.forEach(function(k){var x=iso(addDays(W,off+7*k)),pa=x<td;if(first===null)first=x;S.a.push({id:uid(),p:c.value,d:x,t:t,n:nt,x:pa,m:mb&&!pa})});
+  var p=pget(c.value);if(p&&p.f==="b")p.an=iso(addDays(W,7*ws[0]));
+  W=addDays(W,7*ws[0]);SD=first;
+  hide("#apd");
+  return true;
+}
+
+document.addEventListener("change",function(ev){
+  var t=ev.target;
+  if(t.name==="apc"){
+    var p=pget(t.value);if(!p)return;
+    if(p.h)$("#apt").value=p.h;
+    if(!APD&&p.u&&p.u.length){var r=document.querySelector('#apdays input[value="'+iso(addDays(W,Math.min.apply(null,p.u)-1))+'"]');if(r)r.checked=true}
+  }
+});
+
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-a]");
+  if(!b){var sw=ev.target.closest("[data-sw]");if(sw){swapP(sw.dataset.sw);save();render()}return}
+  var a=b.dataset.a,id=b.dataset.id;
+  if(a==="bk"){
+    $("#bkBox").innerHTML='<div class="f" style="margin-top:8px"><textarea id="bkTx" readonly></textarea><button class="big" data-a="bkcopy">Copia</button><p class="mute" id="bkMsg">Incolla il testo copiato in un posto sicuro, per esempio nelle Note.</p></div>';
+    $("#bkTx").value=JSON.stringify(S);return;
+  }
+  else if(a==="bkcopy"){
+    var bt=$("#bkTx");bt.select();
+    try{navigator.clipboard.writeText(bt.value).then(function(){$("#bkMsg").textContent="Copiato."},function(){$("#bkMsg").textContent="Tieni premuto sul testo per copiarlo."})}
+    catch(e){$("#bkMsg").textContent="Tieni premuto sul testo per copiarlo."}
+    return;
+  }
+  else if(a==="rs"){
+    $("#bkBox").innerHTML='<div class="f" style="margin-top:8px"><textarea id="rsTx" placeholder="Incolla qui i dati copiati"></textarea><button class="big" data-a="rsgo">Ripristina</button><p class="mute" id="bkMsg">Attenzione: sostituisce i dati che ci sono ora in questa app.</p></div>';return;
+  }
+  else if(a==="rsgo"){
+    var o=null;try{o=JSON.parse($("#rsTx").value)}catch(e){}
+    if(!o||!Array.isArray(o.p)||!Array.isArray(o.a)){$("#bkMsg").textContent="Testo non valido: incolla di nuovo tutti i dati copiati.";return}
+    S={p:o.p,a:o.a};save();render();
+    $("#bkBox").innerHTML='<p class="mute">Dati ripristinati.</p>';return;
+  }
+  else if(a==="inst"){doInstall();return}
+  else if(a==="insclose"){hide("#ins");return}
+  else if(a==="prof"){openProf(id);return}
+  else if(a==="newp"){openProf(null);return}
+  else if(a==="pclose"){closeProf();return}
+  else if(a==="psave"){if(!saveProf())return;closeProf()}
+  else if(a==="ppause"){var q1=pget(PID);if(q1)q1.z=!q1.z;closeProf()}
+  else if(a==="pdel"){
+    if(!PD){PD=true;b.textContent="Tocca ancora per eliminare";return}
+    var dp=PID;S.p=S.p.filter(function(x){return x.id!==dp});S.a=S.a.filter(function(x){return x.p!==dp});closeProf();
+  }
+  else if(a==="plan"){openAp(id,null);return}
+  else if(a==="newap"){openAp(null,id);return}
+  else if(a==="apclose"){hide("#apd");return}
+  else if(a==="apsave"){if(!saveAp())return}
+  else if(a==="wk0"||a==="wk4"||a==="wkalt"){document.querySelectorAll("#apw input").forEach(function(i){var k=+i.value;i.checked=a==="wk0"?k===0:a==="wk4"?k<4:k%2===0});return}
+  else if(a==="maybe"){S.a.forEach(function(x){if(x.id===id&&!x.x)x.m=!x.m})}
+  else if(a==="swap"){swapP(id)}
+  else if(a==="sd"){SD=id}
+  else if(a==="prev"){W=addDays(W,-7);SD=defSD()}
+  else if(a==="next"){W=addDays(W,7);SD=defSD()}
+  else if(a==="now"){W=mon(new Date());SD=defSD()}
+  else if(a==="done"){S.a.forEach(function(x){if(x.id===id){x.x=!x.x;if(x.x)x.m=false}})}
+  else if(a==="delap"){S.a=S.a.filter(function(x){return x.id!==id})}
+  else if(a==="cw"||a==="cm"){CM=a.charAt(1)}
+  else if(a==="sum"){
+    var txt=summary();
+    $("#sumBox").innerHTML='<div class="f" style="margin-top:8px"><textarea id="sumTx" readonly></textarea><button class="big" data-a="copy">Copia</button><p class="mute" id="cpMsg"></p></div>';
+    $("#sumTx").value=txt;return;
+  }
+  else if(a==="copy"){
+    var ta=$("#sumTx");ta.select();
+    try{navigator.clipboard.writeText(ta.value).then(function(){$("#cpMsg").textContent="Copiato."},function(){$("#cpMsg").textContent="Tieni premuto sul testo per copiarlo."})}
+    catch(e){$("#cpMsg").textContent="Tieni premuto sul testo per copiarlo."}
+    return;
+  }
+  save();render();
+});
+var DP=null,STD=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e});
+window.addEventListener("appinstalled",function(){$("#inst").hidden=true});
+if(!STD)$("#inst").hidden=false;
+function doInstall(){
+  if(DP){DP.prompt();DP.userChoice.then(function(){DP=null});return}
+  var ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+  var I='<p><b>iPhone e iPad</b></p><ol><li>Apri la pagina con Safari.</li><li>Tocca il tasto Condividi, il quadrato con la freccia in su.</li><li>Scegli «Aggiungi alla schermata Home» e poi «Aggiungi».</li></ol>';
+  var A='<p><b>Android</b></p><ol><li>Apri la pagina con Chrome.</li><li>Tocca il menu ⋮ in alto a destra.</li><li>Scegli «Installa app» oppure «Aggiungi a schermata Home».</li></ol>';
+  $("#insb").innerHTML=ios?I:and?A:A+I;
+  show("#ins");
+}
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){})}
+SD=defSD();render();
+</script>
+</body>
+</html>
