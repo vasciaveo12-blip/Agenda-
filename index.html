@@ -7,12 +7,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#0F5C4D">
+<meta name="theme-color" content="#070C09">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Agenda Tappo.sw">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#EEF2EF;--ink:#16302A;--mute:#5E726B;--card:#FFFFFF;--line:#D5E0DA;--acc:#0F5C4D;--accInk:#FFFFFF;--ok:#047857;
 --cT:#C62828;--cP:#D26600;--cD:var(--ok);--cO:var(--mute);
@@ -111,10 +111,30 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 #me{min-height:46px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 details summary{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* stile calisthenics: scuro, verde acceso */
+:root:root:root{--bg:#070C09;--ink:#EDF7F0;--mute:#8CA396;--card:#101812;--line:#1F3026;--acc:#22F27C;--accInk:#04130B;--ok:#2BFF88;--cT:#FF4D5A;--cP:#FFA31A;--cD:#2BFF88;--cO:#7E9488}
+html{color-scheme:dark;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27360%27 height=%27130%27 viewBox=%270 0 360 130%27%3E%3Cg fill=%27%232bff88%27 fill-opacity=%270.075%27 font-family=%27Impact%2CHaettenschweiler%2CArial Narrow Bold%2Csans-serif%27 font-weight=%27900%27 font-size=%2721%27 letter-spacing=%272%27%3E%3Ctext x=%2712%27 y=%2744%27 transform=%27rotate%28-14 12 44%29%27%3ETAPPO.SW%3C/text%3E%3Ctext x=%27196%27 y=%27110%27 transform=%27rotate%28-14 196 110%29%27%3ETAPPO.SW%3C/text%3E%3C/g%3E%3C/svg%3E")}
+body{background:transparent;font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,.st b,.dy .n,.ap .tm,.big,.sm.pri,.pill,.dh{font-family:"Barlow Condensed","Barlow",system-ui,sans-serif}
+h1{font-size:44px;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1}
+h1 span{color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 55%,transparent)}
+h2{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+h2::before{content:"";flex:none;width:22px;height:5px;border-radius:3px;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.big{font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;box-shadow:0 0 22px color-mix(in srgb,var(--acc) 30%,transparent)}
+.sm.pri{font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.st b{font-size:40px;font-weight:800}
+.st:first-child{box-shadow:0 0 28px color-mix(in srgb,var(--acc) 38%,transparent)}
+.dy .n{font-size:26px;font-weight:700}
+.dy.sel{box-shadow:0 0 16px color-mix(in srgb,var(--acc) 45%,transparent)}
+.ap .tm{font-size:21px;font-weight:700}
+.dh{font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.nav,.st,.due,.ap,.dy,dialog{border-color:var(--line)}
+dialog{border:1px solid var(--line)}
 </style>
 </head>
 <body>
-<div class="top"><h1>Agenda clienti</h1><button class="sm pri" id="inst" data-a="inst" hidden>Installa app</button></div>
+<div class="top"><h1>Agenda <span>Tappo.sw</span></h1></div>
 <div class="nav">
   <button class="sm" data-a="prev" aria-label="Settimana precedente">‹</button>
   <div class="wk" id="wk"></div>
@@ -192,15 +212,6 @@ details summary{cursor:pointer}
       <button class="sm" id="ppause" data-a="ppause">Metti in pausa</button>
       <button class="sm dng" id="pdel" data-a="pdel">Elimina cliente</button>
     </div>
-  </div>
-</dialog>
-
-<dialog id="ins" aria-labelledby="institle">
-  <div class="pf">
-    <h2 id="institle">Installa l'app</h2>
-    <div id="insb"></div>
-    <p class="mute" style="margin:0">Installala prima di inserire i dati e apri sempre l'app dall'icona sulla home: su iPhone e iPad i dati salvati nel browser non passano all'app installata.</p>
-    <button class="big" data-a="insclose">Ho capito</button>
   </div>
 </dialog>
 
@@ -436,8 +447,6 @@ document.addEventListener("click",function(ev){
     S={p:o.p,a:o.a,me:o.me||S.me||""};save();render();$("#me").value=S.me;
     $("#bkBox").innerHTML='<p class="mute">Dati ripristinati.</p>';return;
   }
-  else if(a==="inst"){doInstall();return}
-  else if(a==="insclose"){hide("#ins");return}
   else if(a==="prof"){openProf(id);return}
   else if(a==="newp"){openProf(null);return}
   else if(a==="pclose"){closeProf();return}
@@ -474,18 +483,6 @@ document.addEventListener("click",function(ev){
   }
   save();render();
 });
-var DP=null,STD=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e});
-window.addEventListener("appinstalled",function(){$("#inst").hidden=true});
-if(!STD)$("#inst").hidden=false;
-function doInstall(){
-  if(DP){DP.prompt();DP.userChoice.then(function(){DP=null});return}
-  var ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
-  var I='<p><b>iPhone e iPad</b></p><ol><li>Apri la pagina con Safari.</li><li>Tocca il tasto Condividi, il quadrato con la freccia in su.</li><li>Scegli «Aggiungi alla schermata Home» e poi «Aggiungi».</li></ol>';
-  var A='<p><b>Android</b></p><ol><li>Apri la pagina con Chrome.</li><li>Tocca il menu ⋮ in alto a destra.</li><li>Scegli «Installa app» oppure «Aggiungi a schermata Home».</li></ol>';
-  $("#insb").innerHTML=ios?I:and?A:A+I;
-  show("#ins");
-}
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){})}
 /*PDF*/
 function pe(s){return String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[^\x20-\xFF]/g,"?").replace(/[\\()]/g,"\\$&")}
