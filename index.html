@@ -113,7 +113,7 @@ details summary{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* stile calisthenics: scuro, verde acceso */
-:root:root:root{--bg:#070C09;--ink:#EDF7F0;--mute:#8CA396;--card:#101812;--line:#1F3026;--acc:#22F27C;--accInk:#04130B;--ok:#2BFF88;--cT:#FF4D5A;--cP:#FFA31A;--cD:#2BFF88;--cO:#7E9488}
+:root:root:root{--bg:#070C09;--ink:#EDF7F0;--mute:#8CA396;--card:#101812;--line:#1F3026;--acc:#4FBF84;--accInk:#04130B;--ok:#5ACB8F;--cT:#FF4D5A;--cP:#FFA31A;--cD:#5ACB8F;--cO:#7E9488}
 html{color-scheme:dark;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27360%27 height=%27130%27 viewBox=%270 0 360 130%27%3E%3Cg fill=%27%232bff88%27 fill-opacity=%270.075%27 font-family=%27Impact%2CHaettenschweiler%2CArial Narrow Bold%2Csans-serif%27 font-weight=%27900%27 font-size=%2721%27 letter-spacing=%272%27%3E%3Ctext x=%2712%27 y=%2744%27 transform=%27rotate%28-14 12 44%29%27%3ETAPPO.SW%3C/text%3E%3Ctext x=%27196%27 y=%27110%27 transform=%27rotate%28-14 196 110%29%27%3ETAPPO.SW%3C/text%3E%3C/g%3E%3C/svg%3E")}
 body{background:transparent;font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
 h1,h2,.st b,.dy .n,.ap .tm,.big,.sm.pri,.pill,.dh{font-family:"Barlow Condensed","Barlow",system-ui,sans-serif}
@@ -130,6 +130,13 @@ h2::before{content:"";flex:none;width:22px;height:5px;border-radius:3px;backgrou
 .ap .tm{font-size:21px;font-weight:700}
 .dh{font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .nav,.st,.due,.ap,.dy,dialog{border-color:var(--line)}
+.nav .wk small{display:block;font-weight:600;font-size:12px;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.wks{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x proximity}
+.wks button{flex:none;scroll-snap-align:start;min-width:92px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+.wks button b{display:block;font-size:14px}
+.wks button span{display:block;font-size:12px;color:var(--mute)}
+.wks button.sel{border-color:var(--acc);box-shadow:0 0 14px color-mix(in srgb,var(--acc) 40%,transparent)}
+.wks button.sel b{color:var(--acc)}
 dialog{border:1px solid var(--line)}
 </style>
 </head>
@@ -142,9 +149,11 @@ dialog{border:1px solid var(--line)}
   <button class="sm" data-a="now">Oggi</button>
 </div>
 
+<div class="wks" id="wks" aria-label="Scegli la settimana"></div>
+
 <div id="ban"></div>
 
-<h2>Questa settimana</h2>
+<h2 id="h2s">Questa settimana</h2>
 <div class="stats" id="stats"></div>
 
 <div class="hd"><h2>Clienti della settimana</h2><button class="sm pri" data-a="newp">+ Cliente</button></div>
@@ -159,12 +168,6 @@ dialog{border:1px solid var(--line)}
 <h2>Appuntamenti fatti</h2>
 <div class="tabs"><button class="sm on" data-a="cw">Per settimana</button><button class="sm" data-a="cm">Per mese</button></div>
 <div id="chart"></div>
-
-<h2>Report per il capo</h2>
-<p class="mute" style="margin-top:0">Crea il PDF della settimana che stai guardando in alto: appuntamenti fatti, da fare e in forse.</p>
-<div class="f"><label for="me" style="font-weight:800;font-size:14px">Il tuo nome (appare nel report)</label><input type="text" id="me" maxlength="60" placeholder="Nome e cognome" autocomplete="name"></div>
-<div class="rowb" style="margin-top:8px"><button class="big" data-a="pdf">Scarica il PDF</button><button class="big" data-a="pdfshare" id="shr" hidden>Invia al capo</button></div>
-<p class="mute" id="pdfMsg" role="status"></p>
 
 <h2>Riepilogo da mandare</h2>
 <button class="big" data-a="sum">Prepara il riepilogo della settimana</button>
@@ -281,10 +284,22 @@ function render(){
   if(autoDone())save();
   if(SD<iso(W)||SD>iso(addDays(W,6)))SD=defSD();
   var e=addDays(W,6),o={day:"numeric",month:"short"};
-  $("#wk").textContent=W.toLocaleDateString("it-IT",o)+" – "+e.toLocaleDateString("it-IT",o);
+  var dwk=Math.round((W-mon(new Date()))/6048e5),rel=dwk===0?"Questa settimana":dwk===1?"Settimana prossima":dwk===-1?"Settimana scorsa":dwk>0?"Tra "+dwk+" settimane":(-dwk)+" settimane fa";
+  $("#wk").innerHTML=W.toLocaleDateString("it-IT",o)+" – "+e.toLocaleDateString("it-IT",o)+"<small>"+rel+"</small>";
+  $("#h2s").textContent=dwk===0?"Questa settimana":rel;
+  weeks();
   clients();stats();cal();chart();ban();
 }
 
+function weeks(){
+  var b=mon(new Date()),h="",o={day:"numeric",month:"short"},k;
+  for(k=-1;k<10;k++){
+    var s=addDays(b,7*k),n=S.a.filter(function(a){return inWeek(a,s)}).length;
+    h+='<button data-a="gw" data-id="'+iso(s)+'"'+(iso(s)===iso(W)?' class="sel"':"")+'><b>'+(k===0?"Questa":k===1?"Prossima":k===-1?"Scorsa":s.toLocaleDateString("it-IT",o))+'</b><span>'+s.getDate()+"–"+addDays(s,6).toLocaleDateString("it-IT",o)+'</span><span>'+(n?n+(n===1?" appuntamento":" appuntamenti"):"nessuno")+'</span></button>';
+  }
+  var bx=$("#wks"),sx=bx.scrollLeft;bx.innerHTML=h;bx.scrollLeft=sx;
+  var sel=bx.querySelector(".sel");if(sel&&!bx.dataset.init){bx.dataset.init=1;bx.scrollLeft=sel.offsetLeft-bx.offsetLeft-8}
+}
 function clients(){
   var rk={t:0,p:1,d:2,o:3,v:4},L=[];
   S.p.forEach(function(p){
@@ -344,7 +359,7 @@ function chart(){
   document.querySelectorAll("[data-a=cw],[data-a=cm]").forEach(function(b){b.classList.toggle("on",b.dataset.a==="c"+CM)});
 }
 function summary(){
-  var s="Appuntamenti "+$("#wk").textContent+"\n",any=false;
+  var s="Appuntamenti "+$("#wk").firstChild.textContent+"\n",any=false;
   days().forEach(function(x){
     if(!x.l.length)return;any=true;
     var t=x.d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"numeric"});
@@ -425,7 +440,7 @@ document.addEventListener("click",function(ev){
   else if(a==="exf"){exportData();return}
   else if(a==="imp"){$("#imf").click();return}
   else if(a==="imgo"){
-    if(PEND){S={p:PEND.p,a:PEND.a,me:PEND.me||S.me||""};PEND=null;save();render();$("#me").value=S.me;$("#imBox").innerHTML='<p class="mute">Dati caricati.</p>'}
+    if(PEND){S={p:PEND.p,a:PEND.a,me:PEND.me||S.me||""};PEND=null;save();render();$("#imBox").innerHTML='<p class="mute">Dati caricati.</p>'}
     return;
   }
   else if(a==="bk"){
@@ -444,7 +459,7 @@ document.addEventListener("click",function(ev){
   else if(a==="rsgo"){
     var o=null;try{o=JSON.parse($("#rsTx").value)}catch(e){}
     if(!o||!Array.isArray(o.p)||!Array.isArray(o.a)){$("#bkMsg").textContent="Testo non valido: incolla di nuovo tutti i dati copiati.";return}
-    S={p:o.p,a:o.a,me:o.me||S.me||""};save();render();$("#me").value=S.me;
+    S={p:o.p,a:o.a,me:o.me||S.me||""};save();render();
     $("#bkBox").innerHTML='<p class="mute">Dati ripristinati.</p>';return;
   }
   else if(a==="prof"){openProf(id);return}
@@ -464,6 +479,7 @@ document.addEventListener("click",function(ev){
   else if(a==="maybe"){S.a.forEach(function(x){if(x.id===id&&!x.x)x.m=!x.m})}
   else if(a==="swap"){swapP(id)}
   else if(a==="sd"){SD=id}
+  else if(a==="gw"){W=new Date(id+"T00:00:00");SD=defSD()}
   else if(a==="prev"){W=addDays(W,-7);SD=defSD()}
   else if(a==="next"){W=addDays(W,7);SD=defSD()}
   else if(a==="now"){W=mon(new Date());SD=defSD()}
@@ -577,7 +593,7 @@ function doPdf(share){
 }
 function ban(){
   var t=new Date(),dw=t.getDay(),cur=iso(mon(t))===iso(W);
-  $("#ban").innerHTML=(cur&&(dw===5||dw===6||dw===0))?'<div class="ban"><span class="tx"><b>Settimana quasi finita</b><br><span class="mute">Prepara il report da mandare al capo.</span></span><button class="sm pri" data-a="pdf">Scarica il PDF</button></div>':"";
+  $("#ban").innerHTML=false?'<div class="ban"><span class="tx"><b>Settimana quasi finita</b><br><span class="mute">Prepara il report da mandare al capo.</span></span><button class="sm pri" data-a="pdf">Scarica il PDF</button></div>':"";
 }
 function exportData(){
   dl(new Blob([JSON.stringify(S)],{type:"application/json"}),"agenda-dati-"+iso(new Date())+".json");
@@ -595,9 +611,6 @@ $("#imf").addEventListener("change",function(){
   };
   fr.readAsText(f);inp.value="";
 });
-$("#me").value=S.me||"";
-$("#me").addEventListener("input",function(){S.me=this.value;save()});
-try{if(canShareFile(new File(["x"],"a.pdf",{type:"application/pdf"})))$("#shr").hidden=false}catch(e){}
 function nowS(){var n=new Date();return iso(n)+" "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")}
 function autoDone(){
   var now=nowS(),ch=false;
