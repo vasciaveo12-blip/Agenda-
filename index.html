@@ -157,8 +157,8 @@ dialog{border:1px solid var(--line)}
 <div class="stats" id="stats"></div>
 
 <div class="hd"><h2>Clienti della settimana</h2><button class="sm pri" data-a="newp">+ Cliente</button></div>
-<p class="mute leg"><span class="lg"><span class="n-t">●</span> da programmare</span> <span class="lg"><span class="n-p">●</span> con appuntamento</span> <span class="lg"><span class="n-d">●</span> già fatto</span> <span class="lg"><span class="n-o">●</span> spento: non è la sua settimana</span></p>
-<p class="mute" style="margin-top:0">Tocca un cliente «settimana sì / no» per scambiarlo. Tocca un appuntamento sotto il nome per segnarlo come fatto. Quelli in forse sono tratteggiati. Quando l'ora di un appuntamento è passata, si segna da solo come fatto; se non è andata così, toccalo per togliere la spunta.</p>
+<p class="mute leg"><span class="lg"><span class="n-t">●</span> da programmare</span> <span class="lg"><span class="n-p">●</span> con appuntamento</span> <span class="lg"><span class="n-d">●</span> già fatto</span> <span class="lg"><span class="n-o">●</span> spento: non è la sua settimana o saltata</span></p>
+<p class="mute" style="margin-top:0">Tocca un cliente «settimana sì / no» per scambiarlo. «Salta questa settimana» toglie un cliente dalla settimana (vale per tutti). Tocca un appuntamento sotto il nome per segnarlo come fatto. Quelli in forse sono tratteggiati. Quando l'ora di un appuntamento è passata, si segna da solo come fatto; se non è andata così, toccalo per togliere la spunta.</p>
 <div id="due"></div>
 
 <h2>Il calendario</h2>
@@ -276,8 +276,10 @@ function swapP(id){var p=pget(id);if(!p)return;p.an=par(p)?iso(addDays(W,7)):iso
 function info(p){
   var as=S.a.filter(function(a){return a.p===p.id&&inWeek(a,W)}).sort(function(x,y){return x.d+x.t<y.d+y.t?-1:1}),c=as.length,
       dn=as.filter(function(a){return a.x}).length,on=p.f==="b"?par(p):true,
-      need=p.f==="2"?2:(p.f==="1"||p.f==="v")?1:(p.f==="b"&&on)?1:0;
-  return {p:p,as:as,c:c,dn:dn,on:on,need:need,tot:Math.max(need,c)};
+      need=p.f==="2"?2:(p.f==="1"||p.f==="v")?1:(p.f==="b"&&on)?1:0,
+      sk=c===0&&need>0&&(p.sk||[]).indexOf(iso(W))>-1;
+  if(sk)need=0;
+  return {p:p,as:as,c:c,dn:dn,on:on,need:need,sk:sk,tot:Math.max(need,c)};
 }
 
 function render(){
@@ -306,7 +308,8 @@ function clients(){
     if(p.z)return;
     var i=info(p),st,tx;
     var mm=i.as.filter(function(a){return !a.x&&a.m}).length;
-    if(i.c&&i.dn===i.c&&i.c>=i.need){st="d";tx="fatto"+(i.c>1?" ("+i.c+" visite)":"")}
+    if(i.sk){st="o";tx="settimana saltata"}
+    else if(i.c&&i.dn===i.c&&i.c>=i.need){st="d";tx="fatto"+(i.c>1?" ("+i.c+" visite)":"")}
     else if(i.c&&i.c>=i.need){st="p";tx="con appuntamento"+(i.c>1?" ("+i.dn+(i.dn===1?" fatto":" fatti")+" su "+i.c+")":"")+(mm?(mm>1?", "+mm+" in forse":", in forse"):"")}
     else if(i.c){st="t";tx="appuntamenti "+i.c+" su "+i.need+", ne manca "+(i.need-i.c)}
     else if(i.need){st="t";tx=p.f==="v"?"da assegnare questa settimana":(i.need>1?"da programmare, "+i.need+" visite":"da programmare")}
@@ -318,7 +321,7 @@ function clients(){
   var h=L.length?L.map(function(x){
     var us=usual(x.p),bw=x.p.f==="b";
     var ch=x.as.map(function(a){var dt=new Date(a.d+"T00:00:00");return '<button class="ach '+(a.x?"n-d on":"n-p"+(a.m?" maybe":""))+'" data-a="done" data-id="'+a.id+'">'+(a.x?"✓ ":"")+DN[(dt.getDay()+6)%7]+" "+esc(a.t)+(a.m&&!a.x?" ?":"")+'</button>'}).join("");
-    return '<div class="due s-'+x.st+'"'+(bw?' data-sw="'+x.p.id+'"':"")+'><span class="tx"><button class="nmb n-'+x.st+'" data-a="prof" data-id="'+x.p.id+'"><span class="dot"></span>'+esc(x.p.n)+'</button>'+(bw?'<button class="pill n-'+(x.on?x.st:"o")+'" data-a="swap" data-id="'+x.p.id+'">'+(x.on?"settimana sì":"settimana no")+' ⇄</button>':"")+'<br><span class="mute">'+x.tx+'</span>'+(us?'<br><span class="mute">'+esc(us)+'</span>':"")+(ch?'<div class="chs">'+ch+'</div>':"")+'</span>'+(x.miss?'<button class="sm pri" data-a="plan" data-id="'+x.p.id+'">Programma</button>':'<button class="sm" data-a="plan" data-id="'+x.p.id+'" aria-label="Aggiungi un altro appuntamento">+</button>')+'</div>';
+    return '<div class="due s-'+x.st+'"'+(bw?' data-sw="'+x.p.id+'"':"")+'><span class="tx"><button class="nmb n-'+x.st+'" data-a="prof" data-id="'+x.p.id+'"><span class="dot"></span>'+esc(x.p.n)+'</button>'+(bw?'<button class="pill n-'+(x.on?x.st:"o")+'" data-a="swap" data-id="'+x.p.id+'">'+(x.on?"settimana sì":"settimana no")+' ⇄</button>':"")+'<br><span class="mute">'+x.tx+'</span>'+(us?'<br><span class="mute">'+esc(us)+'</span>':"")+(x.sk?'<br><button class="pill n-o" data-a="skip" data-id="'+x.p.id+'">Ripristina settimana ↺</button>':(x.c===0&&x.need>0?'<br><button class="pill n-o" data-a="skip" data-id="'+x.p.id+'">Salta questa settimana</button>':""))+(ch?'<div class="chs">'+ch+'</div>':"")+'</span>'+(x.miss?'<button class="sm pri" data-a="plan" data-id="'+x.p.id+'">Programma</button>':'<button class="sm" data-a="plan" data-id="'+x.p.id+'" aria-label="Aggiungi un altro appuntamento">+</button>')+'</div>';
   }).join(""):'<p class="mute">Nessun cliente attivo. Tocca «+ Cliente» per aggiungere il primo.</p>';
   var pz=S.p.filter(function(p){return p.z});
   if(pz.length)h+='<p class="mute">In pausa: '+pz.map(function(p){return '<button class="nmb n-v" data-a="prof" data-id="'+p.id+'">'+esc(p.n)+'</button>'}).join(", ")+'</p>';
@@ -478,6 +481,7 @@ document.addEventListener("click",function(ev){
   else if(a==="wk0"||a==="wk4"||a==="wkalt"){document.querySelectorAll("#apw input").forEach(function(i){var k=+i.value;i.checked=a==="wk0"?k===0:a==="wk4"?k<4:k%2===0});return}
   else if(a==="maybe"){S.a.forEach(function(x){if(x.id===id&&!x.x)x.m=!x.m})}
   else if(a==="swap"){swapP(id)}
+  else if(a==="skip"){var pp=pget(id);if(pp){var k=iso(W),L=pp.sk||[],j=L.indexOf(k);if(j>-1)L.splice(j,1);else L.push(k);pp.sk=L}}
   else if(a==="sd"){SD=id}
   else if(a==="gw"){W=new Date(id+"T00:00:00");SD=defSD()}
   else if(a==="prev"){W=addDays(W,-7);SD=defSD()}
